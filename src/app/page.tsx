@@ -19,7 +19,7 @@ export default async function Home() {
 					<h1 className="font-extrabold text-5xl tracking-tight sm:text-[5rem]">
 						Create <span className="text-[hsl(280,100%,70%)]">T3</span> App
 					</h1>
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-8">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-8 lg:grid-cols-3">
 						<Link
 							className="flex max-w-xs flex-col gap-4 rounded-xl bg-white/10 p-4 hover:bg-white/20"
 							href="https://create.t3.gg/en/usage/first-steps"
@@ -40,6 +40,15 @@ export default async function Home() {
 							<div className="text-lg">
 								Learn more about Create T3 App, the libraries it uses, and how
 								to deploy it.
+							</div>
+						</Link>
+						<Link
+							className="flex max-w-xs flex-col gap-4 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 p-4 hover:from-purple-500/30 hover:to-pink-500/30 border border-purple-500/30"
+							href="/gantt-mockup"
+						>
+							<h3 className="font-bold text-2xl text-purple-300">Gantt Chart →</h3>
+							<div className="text-lg text-purple-200">
+								Check out the GanttOMatic9000 project management mockup!
 							</div>
 						</Link>
 					</div>
