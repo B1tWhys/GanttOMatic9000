@@ -1,0 +1,83 @@
+```mermaid
+erDiagram
+    %% Organization & Team Structure
+    Organization {
+        string id PK
+        string name
+        string slug
+        string description
+        datetime createdAt
+        datetime updatedAt
+    }
+    
+    Team {
+        string id PK
+        string organizationId FK
+        string name
+        string description
+        string color
+        datetime createdAt
+        datetime updatedAt
+    }
+    
+    User {
+        string id PK
+        string organizationId FK
+        string email
+        string name
+        string avatar
+        string role
+        datetime createdAt
+        datetime updatedAt
+    }
+    
+    TeamMember {
+        string id PK
+        string teamId FK
+        string userId FK
+        string role
+        datetime joinedAt
+    }
+    
+    %% Ticket System (Generic)
+    Ticket {
+        string id PK
+        string type
+        string title
+        string description
+        string status
+        string priority
+        string organizationId FK
+        string teamId FK
+        string assigneeId FK
+        datetime startDate
+        datetime endDate
+        datetime expectedEndDate
+        int progress
+        datetime createdAt
+        datetime updatedAt
+    }
+    
+    %% Ticket Relationships
+    TicketRelationship {
+        string id PK
+        string sourceTicketId FK
+        string targetTicketId FK
+        string relationshipType
+        datetime createdAt
+    }
+    
+    %% Relationships
+    Organization ||--o{ Team : "has"
+    Organization ||--o{ User : "has"
+    Organization ||--o{ Ticket : "contains"
+    
+    Team ||--o{ TeamMember : "has"
+    Team ||--o{ Ticket : "manages"
+    
+    User ||--o{ TeamMember : "belongs_to"
+    User ||--o{ Ticket : "assigned_to"
+    
+    Ticket ||--o{ TicketRelationship : "source_of"
+    Ticket ||--o{ TicketRelationship : "target_of"
+```
