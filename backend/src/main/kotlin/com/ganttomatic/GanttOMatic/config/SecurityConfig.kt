@@ -19,7 +19,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 class SecurityConfig {
 
     @Bean
-    fun filterChain(http: HttpSecurity): SecurityFilterChain {
+    fun filterChain(http: HttpSecurity, jwtAuthenticationConverter: JwtAuthenticationConverter): SecurityFilterChain {
         http
             .anonymous { it.disable() }
 //            .csrf { it.disable() }
@@ -37,7 +37,7 @@ class SecurityConfig {
 //            }
 //            .oauth2ResourceServer { oauth2 ->
 //                oauth2.jwt { jwt ->
-//                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
+//                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)
 //                }
 //            }
 
@@ -48,8 +48,7 @@ class SecurityConfig {
     fun corsConfigurationSource(): CorsConfigurationSource {
         val configuration = CorsConfiguration()
         // For development - restrict this in production
-        configuration.allowedOriginPatterns = listOf("http://localhost:3000", "http://localhost:3001")
-        configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+        configuration.allowedOriginPatterns = listOf("http://localhost:3000")
         configuration.allowedHeaders = listOf("*")
         configuration.allowCredentials = false // Changed to false for JWT tokens
         configuration.exposedHeaders = listOf("Authorization")
@@ -57,33 +56,5 @@ class SecurityConfig {
         val source = UrlBasedCorsConfigurationSource()
         source.registerCorsConfiguration("/**", configuration)
         return source
-    }
-
-    @Bean
-    fun jwtAuthenticationConverter(): JwtAuthenticationConverter {
-        val grantedAuthoritiesConverter = JwtGrantedAuthoritiesConverter()
-
-        // Configure how to extract authorities from JWT
-        grantedAuthoritiesConverter.setAuthoritiesClaimName("scp") // or "scope"
-        grantedAuthoritiesConverter.setAuthorityPrefix("SCOPE_")
-
-        val jwtConverter = JwtAuthenticationConverter()
-        jwtConverter.setJwtGrantedAuthoritiesConverter { jwt ->
-            val scopeAuthorities = grantedAuthoritiesConverter.convert(jwt) ?: emptyList()
-
-            // Add custom authorities from roles and groups
-            val roleAuthorities = (jwt.getClaimAsStringList("roles") ?: emptyList())
-                .map { org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_$it") }
-
-            val groupAuthorities = (jwt.getClaimAsStringList("groups") ?: emptyList())
-                .map { org.springframework.security.core.authority.SimpleGrantedAuthority("GROUP_$it") }
-
-            val permissionAuthorities = (jwt.getClaimAsStringList("permissions") ?: emptyList())
-                .map { org.springframework.security.core.authority.SimpleGrantedAuthority("PERMISSION_$it") }
-
-            scopeAuthorities + roleAuthorities + groupAuthorities + permissionAuthorities
-        }
-
-        return jwtConverter
     }
 }
