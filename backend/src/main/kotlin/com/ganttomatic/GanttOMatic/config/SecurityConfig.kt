@@ -22,24 +22,22 @@ class SecurityConfig {
     fun filterChain(http: HttpSecurity, jwtAuthenticationConverter: JwtAuthenticationConverter): SecurityFilterChain {
         http
             .anonymous { it.disable() }
-//            .csrf { it.disable() }
-//            .cors { it.configurationSource(corsConfigurationSource()) }
-//            .sessionManagement { session ->
-//                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-//            }
-//            .authorizeHttpRequests { authz ->
-//                authz
-//                    .requestMatchers("/actuator/health").permitAll()
-//                    .requestMatchers("/api/public/**").permitAll()
-//                    .requestMatchers("/graphql").authenticated()
-//                    .requestMatchers("/api/**").authenticated()
-//                    .anyRequest().authenticated()
-//            }
-//            .oauth2ResourceServer { oauth2 ->
-//                oauth2.jwt { jwt ->
-//                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)
-//                }
-//            }
+            .csrf { it.disable() }
+            .cors { it.configurationSource(corsConfigurationSource()) }
+            .sessionManagement { session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            }
+            .authorizeHttpRequests { authz ->
+                authz
+                    .requestMatchers("/actuator/health").permitAll()
+                    .requestMatchers("/graphql").authenticated()
+                    .anyRequest().authenticated()
+            }
+            .oauth2ResourceServer { oauth2 ->
+                oauth2.jwt { jwt ->
+                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)
+                }
+            }
 
         return http.build()
     }
@@ -48,7 +46,8 @@ class SecurityConfig {
     fun corsConfigurationSource(): CorsConfigurationSource {
         val configuration = CorsConfiguration()
         // For development - restrict this in production
-        configuration.allowedOriginPatterns = listOf("http://localhost:3000")
+        configuration.allowedOriginPatterns = listOf("http://localhost:3000", "http://localhost:3001")
+        configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
         configuration.allowedHeaders = listOf("*")
         configuration.allowCredentials = false // Changed to false for JWT tokens
         configuration.exposedHeaders = listOf("Authorization")
